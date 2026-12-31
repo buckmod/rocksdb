@@ -1,0 +1,14 @@
+--- util/compression_test.cc
++++ util/compression_test.cc
+@@ -1531,6 +1531,11 @@
+       Options options = CurrentOptions();
+       options.compression = type;
++      // zlib 1.4 can compress the 24-byte top-level index to 21 bytes.
++      // Keep it above the acceptance threshold and the partition below it.
++      if (type == kZlibCompression) {
++        options.compression_opts.max_compressed_bytes_per_kb = 768;
++      }
+       options.compression_opts.parallel_threads = parallel_threads_;
+       options.compression_opts.max_dict_bytes = use_dict_ ? 4096 : 0;
+       options.statistics = ROCKSDB_NAMESPACE::CreateDBStatistics();
+       options.statistics->set_stats_level(StatsLevel::kExceptTimeForMutex);
